@@ -12,9 +12,12 @@ A pixel-art Blood Bowl game for two coaches: on one screen, or online, live or a
 A match is one document: its card and a numbered list of steps. Steps are only added at the end and never changed.
 Both devices run the same game over that list, so they always reach the same position.
 
-- **Both online:** the devices talk directly (WebRTC). The document only introduces them, and gets a save every couple of rounds.
-  Dice are half from each device, sealed before either sees the other's half.
-- **Alone:** each step is one write, and its dice come from the server's clock, so reloading cannot change a roll.
+The match is played and kept on the two devices. Firebase does sign-in, invitations, and one letterbox per match.
+
+- **Both online:** the devices talk directly (WebRTC). Nothing goes through Firebase between the introduction and the result,
+  unless the line drops. Dice are half from each device, sealed before either sees the other's half.
+- **Taking turns:** a turn is played on the coach's own device and delivered in one write when the move passes to the other coach.
+  Its dice come from the server's time stamp on the previous delivery, so they are fixed before the turn starts.
 - Coming back replays what you missed: one read, however much happened.
 
 ## Guest list
