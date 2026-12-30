@@ -123,7 +123,7 @@ def main():
   b=p.chromium.launch(args=['--disable-features=WebRtcHideLocalIpsWithMdns']);A=D(b,'ann',auto('Orc','tA',n='Mossy Fangs'));A.ready();B=D(b,'bob',auto('Skaven','tB',n='Gutter Kings'));B.g.wait_for_timeout(2500)
   assert 'guest list' in B.g.inner_text('#gate'),B.g.inner_text('#gate');B.shot('1 not on the list')
   A.R('[data-k=online]');A.g.wait_for_timeout(500);A.R('[data-k=guests]');A.shot('2 guest list');A.R('[data-a=gyes]');B.ready();print('let in ok')
-  A.R('[data-a=back],header button');A.R('[data-a=onew]');A.g.wait_for_timeout(300);A.R('text=Bob');A.shot('3 invite');A.R('[data-a=ogo]');A.g.wait_for_timeout(800)
+  A.R('[data-a=back],header button');A.g.wait_for_timeout(900);A.R('[data-a=onew]');A.g.wait_for_timeout(600);A.R('text=Bob');A.shot('3 invite');A.R('[data-a=ogo]');A.g.wait_for_timeout(800)
   B.R('[data-k=online]');B.g.wait_for_timeout(800);B.R('[data-a=oj]');B.R('[data-a=ogo]');A.g.wait_for_timeout(1000)
   for d in(A,B):d.R('[data-a=om]')
   for i in range(60):
