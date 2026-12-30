@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function mail() { return request.auth.token.email.lower(); }
+    function path(m) { return /databases/$(db)/documents/allowed/$(m); }
+    function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+    function ok() { return signed() && exists(path(mail())); }
+    function admin() { return ok() && get(path(mail())).data.get('admin', false) == true; }
+
+    // who may come in: kept by hand
+    match /allowed/{m} {
+      allow get: if signed() && (mail() == m || admin());
+      allow list: if admin();
+      allow create, update: if admin() && !('admin' in request.resource.data) && (resource == null || !('admin' in resource.data));
+      allow delete: if admin() && !('admin' in resource.data);
+    }
+    // people knocking at the door
+    match /requests/{m} {
+      allow create, update: if signed() && mail() == m && request.resource.data.keys().hasOnly(['name', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() < 80 && request.resource.data.at == request.time;
+      allow read, delete: if admin();
+    }
+    match /people/{u} {
+      allow read: if ok();
+      allow write: if ok() && request.auth.uid == u && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.name is string && request.resource.data.name.size() < 40;
+    }
+    // teams, season and results: only their owner
+    match /users/{u}/data/{d} {
+      allow read, write: if ok() && request.auth.uid == u;
+    }
+
+    match /matches/{id} {
+      function old() { return resource.data; }
+      function new() { return request.resource.data; }
+      function me() { return request.auth.uid; }
+      function side() { return old().p.h == me() ? 'h' : 'a'; }
+      function changed() { return new().diff(old()).affectedKeys(); }
+      // a coach only writes his own half of these
+      function own(k) { return new().get(k, {}).diff(old().get(k, {})).affectedKeys().hasOnly([side()]); }
+      function step() {
+        return new().st == old().st
+          || (new().st == 'off' && old().st in ['open', 'pre', 'toss'])
+          || (old().st == 'pre' && new().st == 'toss')
+          || (old().st == 'toss' && new().st == 'play' && new().seq == 1)
+          || (old().st == 'play' && new().st == 'done' && new().seq == old().seq + 1);
+      }
+      function counted() {
+        return new().seq == old().seq
+          || (new().seq == old().seq + 1 && old().st in ['toss', 'play']
+              && getAfter(/databases/$(db)/documents/matches/$(id)/log/$(logId(new().seq))).data.by == me());
+      }
+      function logId(n) { return n < 10 ? '00000' + string(n) : n < 100 ? '0000' + string(n) : n < 1000 ? '000' + string(n) : '00' + string(n); }
+      function play() {
+        return me() in old().pl
+          && changed().hasOnly(['st', 'seq', 'wait', 'sum', 'seen', 'on', 'nom', 'rdy', 't', 'upd'])
+          && own('seen') && own('on') && own('nom') && own('rdy') && (own('t') || new().st == 'play')
+          && step() && counted();
+      }
+      function join() {
+        return old().st == 'open' && !(me() in old().pl) && old().pl.size() == 1 && old().inv in ['', me()]
+          && changed().hasOnly(['st', 'pl', 'p', 't', 'mini', 'tv', 'id', 'seed', 'upd'])
+          && new().st == 'pre' && new().pl == [old().pl[0], me()] && new().p == {'h': old().p.h, 'a': me()}
+          && new().t.h == old().t.h && new().mini.h == old().mini.h && new().tv.h == old().tv.h && new().id.h == old().id.h
+          && new().seed == request.time;
+      }
+      allow read: if ok();
+      allow create: if ok() && new().st == 'open' && new().seq == 0 && new().p == {'h': me(), 'a': ''} && new().pl == [me()] && !('seed' in new());
+      allow update: if ok() && (play() || join());
+
+      // the match itself: numbered entries, added one at a time, never changed. The server stamps the time the dice come from.
+      match /log/{n} {
+        allow read: if ok();
+        allow create: if ok()
+          && request.resource.data.keys().hasOnly(['n', 'by', 'at', 't', 'z', 'v'])
+          && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time
+          && request.resource.data.z is string && request.resource.data.z.size() < 700000
+          && request.auth.uid in get(/databases/$(db)/documents/matches/$(id)).data.pl
+          && get(/databases/$(db)/documents/matches/$(id)).data.seq == request.resource.data.n - 1
+          && getAfter(/databases/$(db)/documents/matches/$(id)).data.seq == request.resource.data.n
+          && int(n) == request.resource.data.n;
+      }
+      match /live/{s} {
+        allow read: if ok();
+        allow write: if ok() && s in ['h', 'a'] && get(/databases/$(db)/documents/matches/$(id)).data.p[s] == request.auth.uid;
+      }
+    }
+  }
+}

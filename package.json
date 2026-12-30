@@ -1,0 +1,1 @@
+{"name":"blood-bowl-board","private":true,"type":"module","scripts":{"build":"python3 src/host/build.py","rules":"node --test test/rules.test.js"},"dependencies":{"firebase":"13.5.1"},"devDependencies":{"@firebase/rules-unit-testing":"6.0.0","esbuild":"0.28.2","firebase-tools":"16.0.1"}}

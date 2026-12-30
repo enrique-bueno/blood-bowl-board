@@ -1,0 +1,5 @@
+node_modules
+test/site
+*.log
+test/shots
+__pycache__
