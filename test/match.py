@@ -29,7 +29,7 @@ def auto(r,id,**kw):
 
 class D:
  def __init__(s,b,u,team):
-  s.c=b.new_context(viewport={'width':412,'height':840});s.g=s.c.new_page();s.u=u;s.errs=[];s.g.on('pageerror',lambda e:s.errs.append(str(e)[:300]));s.g.on('console',lambda m:m.type in('error','warning') and s.errs.append(m.text[:300]))
+  s.c=b.new_context(viewport={'width':412,'height':840});s.g=s.c.new_page();s.u=u;s.errs=[];s.miss=[];s.g.on('response',lambda r:s.miss.append(r.url) if r.status==404 else 0);s.g.on('pageerror',lambda e:s.errs.append(str(e)[:300]));s.g.on('console',lambda m:m.type in('error','warning') and s.errs.append(m.text[:300]))
   s.url='http://127.0.0.1:5055/index.html';s.g.goto(s.url);s.g.evaluate("t=>{localStorage.setItem('bb-teams',JSON.stringify([t]));localStorage.setItem('bb-spd','4');localStorage.setItem('bb-snd','{\"v\":0}')}",team);s.team=team
   s.g.wait_for_selector('#gin:not([hidden])');s.g.evaluate("([m,n])=>window.__signIn(m,n).then(()=>1)",[u+'@x.com',u.title()])
  def ready(s):s.g.wait_for_selector('#gate',state='detached',timeout=20000);s.g.wait_for_timeout(700)
@@ -116,12 +116,11 @@ def same(A,B):
   return (a[0],out[:6])
  return True
 
-
 def main():
  random.seed(int(os.environ.get('SEED','7')));T=float(os.environ.get('SECS','260'))
  seed('allowed/ann@x.com',{'admin':{'booleanValue':True}})
  with P() as p:
-  b=p.chromium.launch();A=D(b,'ann',auto('Orc','tA',n='Mossy Fangs'));A.ready();B=D(b,'bob',auto('Skaven','tB',n='Gutter Kings'));B.g.wait_for_timeout(2500)
+  b=p.chromium.launch(args=['--disable-features=WebRtcHideLocalIpsWithMdns']);A=D(b,'ann',auto('Orc','tA',n='Mossy Fangs'));A.ready();B=D(b,'bob',auto('Skaven','tB',n='Gutter Kings'));B.g.wait_for_timeout(2500)
   assert 'guest list' in B.g.inner_text('#gate'),B.g.inner_text('#gate');B.shot('1 not on the list')
   A.R('[data-k=online]');A.g.wait_for_timeout(500);A.R('[data-k=guests]');A.shot('2 guest list');A.R('[data-a=gyes]');B.ready();print('let in ok')
   A.R('[data-a=back],header button');A.R('[data-a=onew]');A.g.wait_for_timeout(300);A.R('text=Bob');A.shot('3 invite');A.R('[data-a=ogo]');A.g.wait_for_timeout(800)
@@ -135,8 +134,8 @@ def main():
     elif L.locator('[data-a=ost]').count():d.R('[data-a=ost]')
    if A.scr()==B.scr()=='pitch':break
    A.g.wait_for_timeout(250)
-  assert A.scr()==B.scr()=='pitch',(A.scr(),B.scr(),A.errs,B.errs);print('match started')
-  t0=time.time();ok=bad=0;ev=dict(reload=0,offline=0,away=0);last=None;still=time.time()
+  assert A.scr()==B.scr()=='pitch',(A.scr(),B.scr(),A.errs,B.errs);print('match started');assert not A.miss,A.miss
+  t0=time.time();ok=bad=ln=0;ev=dict(reload=0,offline=0,away=0);last=None;still=time.time()
   while time.time()-t0<T:
    for d in(A,B):
     if d.scr()=='pitch':act(d)
@@ -151,13 +150,13 @@ def main():
      d.open()
    if A.scr()!='pitch' and B.scr()!='pitch':break
    if A.scr()==B.scr()=='pitch':
-    r=same(A,B)
+    ln+=bool(A.g.evaluate('__N().up()'));r=same(A,B)
     if r is True:ok+=1
     elif r:bad+=1;print('DIVERGED',r)
    cu=[d.g.evaluate('__N().cur') if d.scr()=='pitch' else 0 for d in(A,B)]
    if cu!=last:last=cu;still=time.time()
    elif time.time()-still>45:A.shot('stuck a');B.shot('stuck b');print('STUCK',[d.g.evaluate("(n=>[n.cur,n.top,n.busy,n.pro,n.sent,n.err,__A(),n.actor()])(__N())") for d in(A,B)]);bad+=1;break
-  A.shot('4 ann');B.shot('5 bob');print('agreed',ok,'bad',bad,ev,last,A.scr(),B.scr(),A.g.evaluate("(({st,hf,turn,tc,sc})=>({st,hf,turn,tc,sc}))(__S())"));print('console',sorted(set(A.errs))[:12],sorted(set(B.errs))[:12])
+  A.shot('4 ann');B.shot('5 bob');assert ln>5,'no direct line';print('direct line',ln,'agreed',ok,'bad',bad,ev,last,A.scr(),B.scr(),A.g.evaluate("(({st,hf,turn,tc,sc})=>({st,hf,turn,tc,sc}))(__S())"));print('console',sorted(set(A.errs))[:12],sorted(set(B.errs))[:12])
   if A.scr()=='full':
    for i in range(16):
     for d in(A,B):
@@ -168,8 +167,8 @@ def main():
       if i>5 and L.locator('[data-a=om]').count():L.locator('[data-a=om]').first.click()
      elif d.scr()!='result' and t and t[-1].is_enabled():t[-1].click()
      d.g.wait_for_timeout(500)
-   A.shot('6 result');R_=[d.g.evaluate("JSON.parse(localStorage.getItem('bb-teams')).filter(t=>!t.om).map(t=>[t.n,t.on||0,t.w,t.d,t.l])") for d in(A,B)];print('teams',R_)
+   print('left',len(fsget('matches').get('documents',[])));A.shot('6 result');R_=[d.g.evaluate("JSON.parse(localStorage.getItem('bb-teams')).filter(t=>!t.om).map(t=>[t.n,t.on||0,t.w,t.d,t.l])") for d in(A,B)];print('teams',R_)
    assert all(sum(t[2:])==1 and not t[1] for x in R_ for t in x),'result not kept'
-  teams=fsget('users/'+A.g.evaluate("BBNET.user().uid")+'/data');assert len(teams.get('documents',[]))>=1;print('cloud teams',len(teams['documents']))
+  A.g.evaluate("document.dispatchEvent(new Event('x'))");A.g.wait_for_timeout(7000);teams=fsget('users/'+A.g.evaluate("BBNET.user().uid")+'/data');assert any('t_tA' in d['fields'] for d in teams.get('documents',[]));print('cloud teams ok')
   assert ok>5 and not bad
 main()
