@@ -14,6 +14,6 @@ page=f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="
 <script type="text/plain" id="appjs">{js}</script>
 <script>window.BBCFG={json.dumps(C)}</script><script src="fb.js?v={v}"></script></body></html>'''
 open(O+'/index.html','w').write(page);open(O+'/.nojekyll','w').close()
-for f in['sprites3.png','icon-192.png','icon-512.png']:shutil.copy(H+'/'+f,O)
+for f in['sprites.gif','sprites3.png','icon-192.png','icon-512.png']:shutil.copy(H+'/'+f,O)
 json.dump({'name':'Blood Bowl board','short_name':'Blood Bowl','start_url':'./','scope':'./','display':'standalone','background_color':'#2B1D2E','theme_color':'#2B1D2E','icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png'} for n in(192,512)]},open(O+'/manifest.webmanifest','w'))
 print('built',O,len(page))
