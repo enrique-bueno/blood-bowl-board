@@ -27,7 +27,7 @@ header,#bar{position:static;height:0;padding:0;border:0;background:none;display:
 /* figures stand on the square: colour frame in front of the feet, head over the top edge */
 .pc.spr i{overflow:visible;border-radius:0;box-shadow:none!important;width:calc(100% - 2px);height:calc(100% - 2px);border-top:2px solid #e0202c!important}.pc.spr.a i{border-color:#2f6fe0!important}.pc.spr:after{content:"";position:absolute;inset:1px;border:3px solid #e0202c;border-top:0;pointer-events:none}.pc.spr.a:after{border-color:#2f6fe0}
 .pcf{position:absolute;left:50%;bottom:1px;translate:-50% 0;max-width:none}.pc.prone .pcf,.pc.stun .pcf{bottom:auto;top:50%;translate:-50% -50%}.pc.spr.prone i{opacity:.92}.pc.spr.stun i{opacity:.8}.pc.prone i,.pc.stun i{transform:none}.pc.prone .pcf{rotate:90deg}.pc.stun .pcf{rotate:180deg}
-.pc .ntag{top:auto;bottom:-1px;z-index:3;font-size:14px}.rng{position:absolute;pointer-events:none;z-index:3}.rng:after{content:"";position:absolute;inset:-3px;border:3px solid var(--gold);box-shadow:0 0 0 1px #2B1D2E,inset 0 0 0 1px #2B1D2E}
+.pc .ntag{top:auto;bottom:-1px;z-index:3;font-size:14px}
 .dgp{display:none!important}
 }
 /* half a screen: pitch left, one column right, a tab for each team */

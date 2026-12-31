@@ -10,7 +10,7 @@ rooms="const Rooms=(()=>{\nconst host=document.createElement('div');host.id='roo
 """+open('season.js').read()+"\n"+open('netv.js').read()+"""
 IMG.onload=()=>{BD.render();if(!host.hidden)render()};IMG.src=SRC;document.fonts?.ready.then(()=>{if(!host.hidden)render()});
 setTimeout(startNet,0);
-return{net:netN,open,close,isOpen:()=>!host.hidden,onTitle:()=>!host.hidden&&scr==='title',sync(){if(!host.hidden){if(T&&!BD.team(T.id))goto('teams');else{if(T&&BD.team(T.id)!==T)use(BD.team(T.id));render()}}},flag:(t,c)=>t.pl?flT(t,c):flagI(as({...ex(t.r)},()=>flag()),c),bench,cols:benchCols,paintBench,pc:{stad,pitchPx,dugH,dugC,cardH,rosH,wx:n=>wxI(n),ok:()=>IMG.complete&&IMG.naturalWidth?1:0,fig:figU},
+return{net:netN,open,close,isOpen:()=>!host.hidden,onTitle:()=>!host.hidden&&scr==='title',sync(){if(!host.hidden){if(T&&!BD.team(T.id))goto('teams');else{if(T&&BD.team(T.id)!==T)use(BD.team(T.id));render()}}},flag:(t,c)=>t.pl?flT(t,c):flagI(as({...ex(t.r)},()=>flag()),c),bench,cols:benchCols,paintBench,pc:{stad,pitchPx,dugH,dugC,cardH,rosH,wx:n=>wxI(n),ok:()=>IMG.complete&&IMG.naturalWidth?1:0,fig:figU,figV,teamV,TLV},
  look:(t,p,sp)=>IMG.complete&&IMG.naturalWidth?as(t,()=>{if(plain(p))return null;const i=sp??spO(p),L=lk(i,p);L.u||(L.u=L.c.toDataURL());const[,,w,h]=BX[i];return{u:L.u,w:L.w,h:L.h,pad:L.pad,w0:w,h0:h}}):null}})();"""
 b=open('fx.js').read()+'\n'+open('board.js').read().replace('/*RULES3*/',open('rules3.js').read()).replace('/*NET*/',open('net.js').read()+'\n'+open('link.js').read());b=b.replace('const BD={',open('duo.js').read()+'\n'+open('pc.js').read()+'\nconst BD={',1);b=b.replace('/*ROOMS*/','const SHEET="'+png+'";\n'+rooms)
 b=b.replace('const BD={',open('words.js').read()+'\nconst BD={',1)

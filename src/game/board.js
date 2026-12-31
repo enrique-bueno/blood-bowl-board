@@ -80,7 +80,7 @@ function reach(q,sx=q.x,sy=q.y,spent=0){const m=new Map;if(q.s===2||stuck(q))ret
    for(const i of N)for(const j of N){if(!i&&!j)continue;const o=occ.get((x+i)+','+(y+j));if(!o)go(x+i,y+j,c+1,x,y,0);
     if(jump&&(o?o.s||lp:lp))for(const a of N)for(const b of N){const X=x+i+a,Y=y+j+b;if(Math.max(Math.abs(X-x),Math.abs(Y-y))===2)go(X,Y,c+2,x,y,1)}}}
   d.pr=pr;return d};
- const dj=run(1),dn=run(0);for(const[k,c]of dj)if(c)m.set(k,{rush:spent+c>ma,jump:!dn.has(k)||dn.get(k)>c,c,g:Math.max(0,c-ma)});
+ const dj=run(1),dn=run(0);for(const[k,c]of dj)if(c)m.set(k,{rush:spent+c>ma,jump:!dn.has(k)||spent+c<=ma&&spent+dn.get(k)>ma,c,g:Math.max(0,c-ma)});
  m.path=(tx,ty)=>{const a=[],L=Math.hypot(tx-sx,ty-sy)||1,off=(x,y)=>Math.abs((tx-sx)*(y-sy)-(ty-sy)*(x-sx))/L;let x=tx,y=ty,jp=0;
   for(let g=0;g<40&&(x!==sx||y!==sy);g++){a.unshift([x,y,jp]);const c=dj.get(x+','+y);let best=null,bs=1e9;
    for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){if(!i&&!j)continue;const X=x+i,Y=y+j,far=Math.max(Math.abs(i),Math.abs(j))===2,d=dj.get(X+','+Y);if(d!==c-(far?2:1))continue;
@@ -127,7 +127,7 @@ function best(q,ox,oy,spent,tx,ty,segs,base=0){if(Math.max(Math.abs(tx-ox),Math.
  let w=null;for(let c=1;c<=lim;c++){const a=L[c].get(tx+','+ty);if(a&&(!w||a[0].t>w.t+E))w=a[0]}
  if(!w)return null;const path=[];for(let l=w;l;l=l.prev)path.unshift([l.x,l.y,l.j]);path[0][2]=0;return{path,c:w.c}}
 const R=['TQQQSSSLLLLBBB','QQQQSSSLLLLBBB','QQQSSSSLLLLBBB','QQSSSSSLLLBBB','SSSSSSLLLLBBB','SSSSSLLLLBBB','SSSSLLLLLBBB','LLLLLLLLBBB','LLLLLLLBBB','LLLLLBBBB','LLLBBBBB','BBBBBBB','BBBBB','BBB'];
-function drawPitch(){const c=cols(),r=rows();if(wide()&&PCG&&full2()){for(const i of['pitch','over'])$(i).setAttribute('viewBox',`0 0 ${c} ${r}`);$('pitch').innerHTML=`<image href="${Rooms.pc.pitchPx(Math.max(12,Math.round(PCG.c/2)),tall)}" width="${c}" height="${r}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`;return}let s='<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d9443"/><stop offset="1" stop-color="#457b38"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/>';
+function drawPitch(){const c=cols(),r=rows();if(full2()&&Rooms.pc.ok()){for(const i of['pitch','over'])$(i).setAttribute('viewBox',`0 0 ${c} ${r}`);$('pitch').innerHTML=`<image href="${Rooms.pc.pitchPx(Math.max(12,Math.round((wide()&&PCG?PCG.c:$('board').clientWidth/c)/2)),tall)}" width="${c}" height="${r}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`;return}let s='<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#416450"/><stop offset="1" stop-color="#3b5b47"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/>';
  const box=(x,y,w,h,a)=>{const[p,q]=scr(x,y),[u,v]=scr(x+w-1,y+h-1);return`<rect x="${Math.min(p,u)}" y="${Math.min(q,v)}" width="${Math.abs(u-p)+1}" height="${Math.abs(v-q)+1}" ${a}/>`};
  for(let x=1;x<25;x+=4)s+=box(x,0,2,15,'fill="#fff" opacity=".06"');
  s+=box(0,0,1,15,'fill="#b3202a" opacity=".62"')+box(25,0,1,15,'fill="#1f56a8" opacity=".62"');
@@ -135,12 +135,25 @@ function drawPitch(){const c=cols(),r=rows();if(wide()&&PCG&&full2()){for(const 
  const ln=(x1,y1,x2,y2,w,e='')=>{const f=(x,y)=>tall?[y,26-x]:[x,y],[a,b]=f(x1,y1),[m,n]=f(x2,y2);return`<path d="M${a} ${b}L${m} ${n}" stroke="#fff" stroke-width="${w}" ${e}/>`};
  s+=ln(13,0,13,15,.14)+ln(1,0,1,15,.1)+ln(25,0,25,15,.1)+ln(1,4,25,4,.08,'stroke-dasharray=".5 .3"')+ln(1,11,25,11,.08,'stroke-dasharray=".5 .3"');
  $('pitch').innerHTML=s;for(const i of['pitch','over'])$(i).setAttribute('viewBox',`0 0 ${c} ${r}`)}
-function drawOver(){let s=trapArt()+airArt();const cell=(x,y,f,o,t,e='')=>{const[c,r]=scr(x,y);s+=`<rect x="${c+.03}" y="${r+.03}" width=".94" height=".94" fill="${f}" fill-opacity="${o}" ${e}/>`+(t?`<text x="${c+.5}" y="${r+.68}" font-size=".5" font-weight="700" text-anchor="middle" fill="#fff" stroke="#0008" stroke-width=".07" paint-order="stroke">${t}</text>`:'')};
+// marks round the figures. gold ring = acting, white ring and arrows pointing in = target, small arrows = may be targeted. The rings are drawn with the figure (markOf), the arrows here, all inside the square
+const actTg=()=>{const a=mode&&mode.t==='anim'?null:mode&&S.p.find(p=>p.id===mode.id)||cur(),t=mode&&mode.to&&/^(block|foul|spec|pass)$/.test(mode.t)?at(...mode.to):null;return[a,t===a?null:t||(mark?at(...mark):null)]},
+ markOf=q=>{const[a,t]=actTg();return q===a?'on':q===t?'tg':''},
+ arrowsAt=(x,y,full)=>{const[c,r]=scr(x,y),z=full?.17:.11,m=r+.5;return[[c+.04,1],[c+.96,-1]].map(([a,i])=>`<path d="M${a} ${m-z}L${a+i*z*1.25} ${m}L${a} ${m+z}Z" fill="#fff" stroke="#14100f" stroke-width=".07" stroke-linejoin="round"/>`).join('')};
+function drawTop(){let s='';const q=mode&&S.p.find(p=>p.id===mode.id),[a,t]=actTg(),K=new Set;
+ if(q&&!mode.to&&!asking&&!anim){const mv=mode.t==='move'&&!mode.jump&&!mode.mv&&!q.z&&!mode.fr&&!sec&&(!q.a||q.act==='z'&&!q.bk);
+  for(const o of S.p)if(mode.t==='foul'?foulable(q,o):mode.t==='btarget'?o.t!==q.t&&!o.s:mode.t==='block'?blockable(q,o)&&(q.act!=='z'||o.id===q.bt):mv&&o.t!==q.t&&(!q.s||has(q,'JU')&&q.s===1&&!q.a)&&blockable(q,o)&&(!q.a||o.id===q.bt))K.add(o)}
+ for(const p of S.p)if(p.a===1&&p.act==='z'&&!p.bk){const e=S.p.find(e=>e.id===p.bt);if(e)K.add(e)}
+ if(t&&mode&&mode.to){K.delete(t);s+=arrowsAt(t.x,t.y,1)}for(const o of K)s+=arrowsAt(o.x,o.y,0);
+ const dim=q&&!anim&&/^(block|foul|btarget)$/.test(mode.t);
+ for(const e of $('pcs').querySelectorAll('.pc')){const p=S.p.find(p=>p.id===+e.dataset.id);e.dataset.m=p===a?'on':p===t?'tg':'';e.classList.toggle('dimd',!!dim&&p!==a&&p!==t&&!K.has(p)&&!(a&&adj(p,a))&&!(t&&adj(p,t)))}
+ $('top').setAttribute('viewBox',`0 0 ${cols()} ${rows()}`);for(const[p,c]of[[a,'#ffcf3a'],[t,'#fff']])if(p&&!$('pcs').querySelector(`.pc.sqf[data-id="${p.id}"]`)){const[x,y]=scr(p.x,p.y);s+=`<rect x="${x+.06}" y="${y+.06}" width=".88" height=".88" rx=".14" fill="none" stroke="#14100f" stroke-width=".16"/><rect x="${x+.06}" y="${y+.06}" width=".88" height=".88" rx=".14" fill="none" stroke="${c}" stroke-width=".09"/>`}
+ $('top').innerHTML=s}
+function drawOver(){drawTop();let s=trapArt()+airArt();const cell=(x,y,f,o,t,e='')=>{const[c,r]=scr(x,y);s+=`<rect x="${c+.03}" y="${r+.03}" width=".94" height=".94" fill="${f}" fill-opacity="${o}" ${e}/>`+(t?`<text x="${c+.5}" y="${r+.68}" font-size=".5" font-weight="700" text-anchor="middle" fill="#fff" stroke="#0008" stroke-width=".07" paint-order="stroke">${t}</text>`:'')};
  const q=mode&&S.p.find(p=>p.id===mode.id);
  for(const t of tz){for(let x=0;x<W;x++)for(let y=0;y<H;y++){const n=S.p.filter(p=>p.t===t&&!p.s&&!p.z&&adj(p,{x,y})).length;if(n)cell(x,y,t==='h'?'#e0202c':'#1c5fd0',Math.min(.75,.2+.15*n),tz.length===1&&!q&&!at(x,y)?n:'')}}
  const mv=q&&mode.t==='move',org=mv?mode.to||[q.x,q.y]:null,rc=mv?reach(q,org[0],org[1],mode.spent||0):null;
  if(mv&&mode.jump){const[jx,jy]=mode.jump;cell(jx,jy,'#f2c230',0,'','stroke="#f2c230" stroke-width=".12"');for(const[x,y]of lands(q,org,jx,jy,mode.spent||0)){const[c,r]=scr(x,y);cell(x,y,'#fff',.6);s+=`<path d="M${c+.25} ${r+.62}Q${c+.5} ${r+.05} ${c+.75} ${r+.62}" fill="none" stroke="#14181a" stroke-width=".1" stroke-linecap="round"/>`}}
- else if(rc)for(const[k,v]of rc){const[x,y]=k.split(',').map(Number),[c,r]=scr(x,y);cell(x,y,v.rush?'#f2c230':'#fff',v.rush?.55:.4);if(v.jump)s+=`<path d="M${c+.25} ${r+.62}Q${c+.5} ${r+.05} ${c+.75} ${r+.62}" fill="none" stroke="#14181a" stroke-width=".1" stroke-linecap="round"/>`}
+ else if(rc)for(const[k,v]of rc){const[x,y]=k.split(',').map(Number),[c,r]=scr(x,y);cell(x,y,v.rush?'#f2c230':'#fff',v.rush?.55:.4);if(v.jump)s+=`<path d="M${c+.25} ${r+.62}Q${c+.5} ${r+.05} ${c+.75} ${r+.62}" fill="none" stroke="#14181a" stroke-opacity=".45" stroke-width=".1" stroke-linecap="round"/>`}
  if(q&&mode.t==='pass'&&mode.can&&q.act==='h'){for(const p of S.p)if(p.t===q.t&&p!==q&&!p.s&&!p.z&&adj(p,q))cell(p.x,p.y,'#fff',.6)}
  else if(q&&mode.t==='pass')for(let x=0;x<W;x++)for(let y=0;y<H;y++){const a=R[Math.abs(x-q.x)]?.[Math.abs(y-q.y)];if(a&&a!=='T')cell(x,y,{Q:'#fff',S:'#f2c230',L:'#e8792b',B:'#8f1019'}[a],.45,at(x,y)?'':a)}
  if(q&&mode.t==='pass'&&mode.to){const[a,b]=scr(q.x,q.y),[c,r]=scr(...mode.to),d=`M${a+.5} ${b+.5}L${c+.5} ${r+.5}`;s+=`<path d="${d}" stroke="#14181a" stroke-width=".3" stroke-linecap="round"/><path d="${d}" stroke="#fff" stroke-width=".14" stroke-dasharray=".4 .3" stroke-linecap="round"/><circle cx="${c+.5}" cy="${r+.5}" r=".34" fill="none" stroke="#fff" stroke-width=".14"/>`}
@@ -150,18 +163,17 @@ function drawOver(){let s=trapArt()+airArt();const cell=(x,y,f,o,t,e='')=>{const
  if(q&&mode.t==='spec')for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(!(mode.to)&&specCell(q,mode,x,y))cell(x,y,SPEC[mode.k]&&SPEC[mode.k][0]?'#d0202c':'#fff',.45);
  if(q&&mode.t==='kick')for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(q.t==='h'?x>12:x<13)cell(x,y,'#fff',.28);
  if(asking&&asking.cells)for(const[x,y]of asking.cells)cell(x,y,'#f2c230',.6,'','stroke="#fff" stroke-width=".1"');
- if(q&&mode.t==='foul')for(const t of S.p)if(foulable(q,t))cell(t.x,t.y,'#d0202c',.5,'','stroke="#fff" stroke-width=".08"');
- if(q&&(mode.t==='block'||mode.t==='btarget'))for(const t of S.p)if(mode.t==='block'?blockable(q,t)&&(q.act!=='z'||t.id===q.bt):t.t!==q.t&&!t.s)cell(t.x,t.y,'#d0202c',.5,'','stroke="#fff" stroke-width=".08"');
- for(const p of S.p)if(p.a===1&&p.act==='z'&&!p.bk){const t=S.p.find(e=>e.id===p.bt);if(t)cell(t.x,t.y,'#d0202c',0,'','stroke="#d0202c" stroke-width=".14" stroke-dasharray=".3 .2"')}
- {const ring=(x,y)=>{const[c,r2]=scr(x,y);s+=`<rect x="${c-.04}" y="${r2-.04}" width="1.08" height="1.08" rx=".16" fill="none" stroke="#14181a" stroke-opacity=".55" stroke-width=".13"/><rect x="${c-.04}" y="${r2-.04}" width="1.08" height="1.08" rx=".16" fill="none" stroke="#f2c230" stroke-width=".08"/>`},sp=q||cur();
-  if(sp&&!(mode&&mode.t==='anim'))ring(sp.x,sp.y);if(q&&mode&&['block','pass','foul','spec','kick'].includes(mode.t)&&mode.to)ring(mode.to[0],mode.to[1])}
-if(mark)cell(mark[0],mark[1],'#f2c230',anim?.6:.35,'',`stroke="#f2c230" stroke-width="${anim?.2:.1}"`);
+ if(mark&&!at(...mark))cell(mark[0],mark[1],'#f2c230',anim?.6:.35,'',`stroke="#f2c230" stroke-width="${anim?.2:.1}"`);
  $('over').innerHTML=s}
 const ballSvg='<svg viewBox="0 0 20 14" width="100%" height="100%" style="position:static"><path d="M1 7Q10-4 19 7Q10 18 1 7Z" fill="#8a4a1c" stroke="#fff" stroke-width="1.4"/><path d="M6 7H14M8 5V9M10 5V9M12 5V9" stroke="#fff"/></svg>';
 let fxMode='hop',fxBall='bounce',fxBusy=0,fxQ=null,fxN=0,fxAsk=null,fxAskT=0;const fxP=(x,y)=>{const[c,r]=scr(x,y);return(c+.5)/cols()*1.1-.55},fxAt=(x,y)=>{const[c,r]=scr(x,y),B=$('board');return{x:(c+.5)*B.clientWidth/cols(),y:(r+.5)*B.clientHeight/rows()}},fxE=p=>document.querySelector(`.pc[data-id="${p.id}"]`);
 function render(){if(asking!==fxAsk){fxAsk=asking;fxAskT=performance.now()}const on=anim&&!rush&&!document.hidden;if(!on)return render0();Fx.mount($('board'));Fx.speed=SPD[spd];Fx.cell=$('board').clientWidth/cols();Snd.replay(after>=0||!!(RP&&!RP.live));
  const m=Fx.before($('pcs'));render0();const big=id=>{const p=S.p.find(p=>String(p.id)===id);return p&&isBig(p)},ev=Fx.after($('pcs'),m,{mode:fxMode,big});let step=0;
  for(const z of ev){const o={pan:Fx.pan(z.el)};if(z.e==='move'&&z.d<3&&!step++)fxMode!=='hop'?Snd.play(fxMode,o):fxN++<3&&Snd.play(big(z.id)?'bigstep':'step',o);if(z.e==='fall')Snd.play('down',o);if(z.e==='stun')Snd.play('stun',o);if(z.e==='rise')Snd.play('stand',o);if(z.e==='ball')Snd.play(fxBall,o)}}
+// a figure in its square, all inside it. figK: the scale of each team, worked out once per redraw
+let figK={};const figP=q=>{const c=Math.min($('board').clientWidth/cols(),$('board').clientHeight/rows()),t=S.tm&&S.tm[q.t]&&teamOf(S.tm[q.t].id),p=t&&q.rid&&t.pl.find(e=>e.i===q.rid)||null,V=Rooms.pc,mk=markOf(q),on=mk==='on',tg=mk==='tg',col=[M.t&&V.TLV[q.t],M.r&&RC[q.k][0]];if(M.o)col.reverse();
+ const F=V.figV(t,p,q.sp??(p?null:sheet&&sheet.map?.[q.t+q.k]),{pose:q.s||0,dim:grey&&q.a===2?1:0,on:on?1:0,tg:tg?1:0,col:col.filter(Boolean)},c,figK[q.t]||(figK[q.t]=V.teamV(t,c)));if(!F)return'';
+ return(M.b==='r'?`<b class="sqv" style="background:${RC[q.k][0]}"></b>`:'')+`<span class="figv" style="width:${F.s}px;height:${F.s}px;background-image:url(${F.u})"></span>`};
 let RP=null;
 // shirt numbers stay off the figures. A small one in the corner appears only for the players in play: picked, targeted, or named in the message
 let numA=get('bb-num')===1,hovP='';
@@ -170,22 +182,21 @@ function numTags(){for(const e of $('pcs').querySelectorAll('.ntag'))e.remove();
  for(const p of T){const e=document.querySelector(`.pc[data-id="${p.id}"]`);if(!e||p.l===p.k||p.z)continue;const t=document.createElement('span');t.className='ntag '+p.t;t.textContent=p.l;e.append(t)}}
 function render0(){if(pend&&!anim&&!(mode&&mode.id===pend.id)&&!(ctx==='piece'&&sel===pend.id)){dropPend();if(!S.p.some(p=>p.id===sel))sel=null}
  const c=cols(),r=rows(),w=100/c,h=100/r,fs=Math.min($('board').clientWidth/c,$('board').clientHeight/r)*.44,box=$('pcs');box.textContent='';const PCF=wide()&&PCG&&spr;
- for(const q of PCF?[...S.p].sort((a,b)=>scr(a.x,a.y)[1]-scr(b.x,b.y)[1]):S.p){const e=document.createElement('button'),i=document.createElement('i'),[x,y]=scr(q.x,q.y);e.className='pc pk '+q.t+(q.s===1?' prone':q.s===2?' stun':'')+(q.id===sel?' sel':'')+(grey&&q.a===2?' done':'');e.dataset.id=q.id;if(spr){e.classList.add('spr');i.innerHTML=faceQ(q)}else i.textContent=q.l;e.append(i);if(spr&&numA&&q.l!==q.k){const b=document.createElement('span');b.className='bd';b.textContent=q.l;e.append(b)}
+ figK={};for(const q of spr?[...S.p].sort((a,b)=>scr(a.x,a.y)[1]-scr(b.x,b.y)[1]):S.p){const e=document.createElement('button'),i=document.createElement('i'),[x,y]=scr(q.x,q.y);e.className='pc pk '+q.t+(q.s===1?' prone':q.s===2?' stun':'')+(q.id===sel?' sel':'')+(grey&&q.a===2?' done':'');e.dataset.id=q.id;if(spr){e.classList.add('spr');const v=figP(q);if(v)e.classList.add('sqf');i.innerHTML=v||faceQ(q)}else i.textContent=q.l;e.append(i);if(spr&&numA&&q.l!==q.k){const b=document.createElement('span');b.className='bd';b.textContent=q.l;e.append(b)}
   {const tc=q.t==='h'?'#e0202c':'#2f6fe0',rc=RC[q.k][0],W=Math.max(2,fs*.16);let o=[M.t&&tc,M.r&&rc];if(M.o)o.reverse();o=o.filter(Boolean);
    i.style.border='0';i.style.boxShadow=o.map((c,n)=>`inset 0 0 0 ${W*(n+1)}px ${c}`).join(',')||'none';
    i.style.background=spr?(M.b==='t'?tc+'70':M.b==='r'?rc+'b0':'none'):M.b==='t'?'':M.b==='r'?rc:'#2b3330';i.style.color=!spr&&M.b==='r'?RC[q.k][1]:'#fff';
-   if(spr&&i.firstChild)i.firstChild.style.scale=PCF?'':[1,.88,.78][o.length]}
+   if(spr&&i.firstChild&&!e.classList.contains('sqf'))i.firstChild.style.scale=PCF?'':[1,.88,.78][o.length]}
   e.style.cssText=`left:${x*w}%;top:${y*h}%;width:${w}%;height:${h}%;font-size:${q.l.length>2?fs*.8:fs}px;--rc:${RC[q.k][0]};--rt:${RC[q.k][1]}`;e.setAttribute('aria-label',`${TN[q.t]} ${q.pn||K[q.k][0]} ${q.l}${q.n?', '+q.n:''}${hasBall(q)?', has ball':''}`);
   {const mk=(c,g)=>{const m=document.createElement('span');m.className='mk';m.style.cssText=c;m.innerHTML='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.6" fill="#14181a" stroke="#fff" stroke-width="1.6"/>'+g+'</svg>';e.append(m)};
    if(q.z)mk('left:0;top:0','<circle cx="10" cy="10" r="4.6" fill="none" stroke="#ff5a5f" stroke-width="2"/><path d="M6.6 13.4L13.4 6.6" stroke="#ff5a5f" stroke-width="2"/>');
    if(!q.z&&stuck(q))mk('left:0;top:0','<path d="M6.5 10h7v5h-7zM8 10V7.5a2 2 0 014 0V10" fill="none" stroke="#5fd068" stroke-width="1.8"/>');
-   if(q.s===1)mk('left:0;bottom:0','<path d="M5.5 8l4.5 5 4.5-5" fill="none" stroke="#ffb02e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
+   if(q.s===1)mk('left:0;top:0','<path d="M5.5 8l4.5 5 4.5-5" fill="none" stroke="#ffb02e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>');
    if((q.a?q.act:q.la)&&(AK[q.a?q.act:q.la]||(q.a?q.act:q.la)==='x')){const ac=q.a?q.act:q.la,ax=q.a?q.xs:q.lx;const m=document.createElement('span');m.className='mk';m.style.cssText='right:0;bottom:0;width:52%;height:52%';m.innerHTML=`<svg viewBox="0 0 13 13"><rect x=".4" y=".4" width="12.2" height="12.2" rx="3" fill="#14181a" stroke="${q.a!==1?'#fff':'#f2c230'}" stroke-width="${q.a!==1?.8:1.1}"/><g transform="translate(1 1)" shape-rendering="crispEdges">${(ac==='x'?ic11(ax):LIC[AK[ac]]).map((w,y)=>[...w].map((c,x)=>c==='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${LPAL[c]||SPAL[c]}"/>`).join('')).join('')}</g></svg>`;e.append(m)}
    else if(q.a===1)mk('right:0;bottom:0','<path d="M7.5 5.5l6 4.5-6 4.5z" fill="#5fd068"/>');else if(q.a===2)mk('right:0;bottom:0','<path d="M5.5 10.5l3 3 6-7" fill="none" stroke="#cfd6d2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
-   if(q.s===2)mk('left:0;bottom:0','<path d="M10 4.2l1.7 3.9 4.2.4-3.2 2.8 1 4.1L10 13.2l-3.7 2.2 1-4.1-3.2-2.8 4.2-.4z" fill="#ffe14d"/>')}
+   if(q.s===2)mk('left:0;top:0','<path d="M10 4.2l1.7 3.9 4.2.4-3.2 2.8 1 4.1L10 13.2l-3.7 2.2 1-4.1-3.2-2.8 4.2-.4z" fill="#ffe14d"/>')}
   box.append(e)}
- if(S.b){const e=document.createElement('div'),[x,y]=scr(...S.b),on=at(...S.b),k=on?.5:.85;e.className='ball';e.innerHTML=ballSvg;e.style.cssText=`left:${(x+(on?.48:.075))*w}%;top:${(y+(on?.03:.2))*h}%;width:${k*w}%;height:${k*.7*h}%`;box.append(e)}
- if(PCF){const rg=(x,y)=>{const e=document.createElement('div'),[a,b]=scr(x,y);e.className='rng';e.style.cssText=`left:${a*w}%;top:${b*h}%;width:${w}%;height:${h}%`;box.append(e)},m0=mode&&S.p.find(p=>p.id===mode.id)||cur();if(m0&&!(mode&&mode.t==='anim'))rg(m0.x,m0.y);if(mode&&mode.to&&at(...mode.to)&&mode.t!=='move')rg(...mode.to)}
+ if(S.b){const e=document.createElement('div'),[x,y]=scr(...S.b),on=at(...S.b),k=on?.5:.85;e.className='ball';e.innerHTML=ballSvg;e.style.cssText=`left:${(x+(on?.45:.075))*w}%;top:${(y+(on?.05:.2))*h}%;width:${k*w}%;height:${k*.7*h}%`;box.append(e)}
  drawOver();timeBtns();{const t=$('tp');if(back0===null){const k=turn()+tno(turn())+(S.over?'x':'');if(k!==tkey){const o=tkey;tkey=k;t0=Date.now();if(o&&!tmq&&full2()&&stage()==='play'&&!Rooms.isOpen())setTimeout(()=>{if(full2()&&stage()==='play'&&!Rooms.isOpen())note(`${fxTo?'Turnover · ':''}${S.chg?'Charge!':'Turn '+tno(turn())}`,turn())},30)}}tick();if(arm&&S[arm])arm=null;$('lim').innerHTML=LIM.map(([k,n])=>`<button data-lim="${k}" class="${(arm===k&&!S[k])||busy(k)?'arm':''}" aria-pressed="${!!S[k]&&!busy(k)}" aria-label="${n}: ${busy(k)?'in use':S[k]?'used this turn':arm===k?'armed, tap a player':'available'}" title="${n}">${limIco(k)}</button>`).join('');drawD();pcDraw()}
  fxHome();const q=mode&&S.p.find(p=>p.id===mode.id);if(mode&&!q&&mode.t!=='result'&&mode.t!=='place')mode=null;if(asking&&asking.cells&&mode)mode.t='anim';$('chip').hidden=!mode;$('bar').classList.toggle('on',!!mode);drawStage();
  if(mode){$('chipT').innerHTML='';if(mode.t!=='move')$('chipT').textContent=q?`Pass range from ${q.l}`:'';$('chipX').textContent=mode.t==='move'?'Cancel':'Close';
@@ -201,7 +212,7 @@ function render0(){if(pend&&!anim&&!(mode&&mode.id===pend.id)&&!(ctx==='piece'&&
  {const fx=$('fx'),bq=mode&&mode.t==='block'&&!asking&&!anim&&mode.to?S.p.find(p=>p.id===mode.id):null,bt=bq&&at(...mode.to);
   if(bq&&bt){const[A,D]=dice(bq,bt),n=A===D?1:Math.max(A,D)>2*Math.min(A,D)?3:2,red=A<D,c=red?'#d0202c':'#14181a';fx.hidden=false;fx.className='pre';fx.setAttribute('aria-label',`${n} block ${n>1?'dice':'die'}${red?', defender picks':''}`);
    fx.innerHTML=Array(n).fill(red?bdie(6).replace('fill="#14181a"','fill="#d0202c"').replace('</svg>','<rect x="1.5" y="1.5" width="12" height="12" fill="none" stroke="#d0202c" stroke-width="1"/></svg>'):bdie(6)).join('');
-   const[cc,rr]=scr(bt.x,bt.y),B=$('board'),w=fx.offsetWidth,W=B.clientWidth,cw=W/cols(),ch=B.clientHeight/rows(),up=rr>=3;fx.style.left=Math.min(Math.max((cc+.5)*cw,w/2+4),W-w/2-4)+'px';fx.style.top=(up?rr*ch-6:(rr+1)*ch+6)+'px';fx.style.translate=up?'-50% -100%':'-50% 0'}
+   const[cc,rr]=scr(bt.x,bt.y),B=$('board'),w=fx.offsetWidth,W=B.clientWidth,cw=W/cols(),ch=B.clientHeight/rows(),u=wPlace(w,fx.offsetHeight,[bt.x,bt.y],[[bt.x,bt.y],[bq.x,bq.y]],[],'p'+bq.id);fx.style.left=u.x+'px';fx.style.top=u.y+'px';fx.style.translate='none'}
   else if(fx.className==='pre'){fx.hidden=true;fx.className=''}}
  if(mode&&q&&mode.t==='block'&&!asking){const t=mode.to&&at(...mode.to);$('chipOk').hidden=!t;if(t){const[A,D,tx]=dice(q,t),sub=document.createElement('span');$('chipT').textContent=`Block ${nmo(t)}`;sub.className='sub';sub.textContent=`ST ${A} v ${D} · ${tx}`+(q.act==='z'&&(q.u||0)>=mvs(q).ma?' · Rush '+(has(q,'DR')?3:2)+'+ first':'')+gates(q).map(g=>' · '+g.n).join('');$('chipT').append(sub)}else $('chipT').textContent='Pick a player to block'}
  if(mode&&mode.t==='pass'&&q&&mode.can)$('chipOk').hidden=!(mode.to&&passInfo(q,mode.to));

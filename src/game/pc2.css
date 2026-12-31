@@ -1,6 +1,6 @@
 
 /* rosters, cards and the highlight (pc.js) */
-#rhl{position:absolute;pointer-events:none;z-index:6}#rhl:after{content:"";position:absolute;inset:-3px;border:3px solid var(--gold);box-shadow:0 0 0 1px #2B1D2E,inset 0 0 0 1px #2B1D2E}#rhl.pul:after{animation:rpul .3s steps(3) 4 alternate}@keyframes rpul{to{inset:-13px}}
+#rhl{position:absolute;pointer-events:none;z-index:6}#rhl:after{content:"";position:absolute;inset:0;border:2px solid #fff;border-radius:4px;box-shadow:0 0 0 1px #14100f}#rhl.pul:after{animation:rpul .3s steps(3) 4 alternate}@keyframes rpul{to{inset:-13px}}
 #hr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}
 .rsg{display:block}.rsh{position:sticky;top:0;z-index:1;display:grid;align-items:center;height:26px;padding:0 8px;background:#3a2a3e;color:#e6cfa6;font-size:16px;line-height:20px}.rsh .rst5 i{font-weight:600}
 .rsr{width:100%;display:grid;align-items:center;gap:0 6px;text-align:left;color:#FFF3D2;background:#1d1520;padding:0 8px;border-bottom:1px solid #3a2a3e;font-size:16px;font-weight:600}.rsr>b{text-align:right;font-weight:800}

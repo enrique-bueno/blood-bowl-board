@@ -15,12 +15,11 @@ const stad=(el,g)=>on2(el,Math.ceil(g.w/PX),Math.ceil(g.H/PX),(W,H)=>{const q=v=
  wall(q(g.rx*z),q(g.cy*z),q(g.pw*z),H-q(g.cy*z)+2);if(!g.half)wall(q(g.lx*z),q(g.ay*z),q(128*z),H-q(g.ay*z)+2)});
 // the pitch: mown grass, chalk, painted end zones. n = art pixels to a square
 const pitchPx=(n,tall)=>{const c=document.createElement('canvas'),L=26*n,B=15*n;c.width=tall?B:L;c.height=tall?L:B;const o=[G,GW,GH];G=c.getContext('2d');GW=c.width;GH=c.height;const r=(f,x,y,w,h)=>tall?rect(f,y,L-x-w,h,w):rect(f,x,y,w,h);
- for(let i=0;i<26;i++){const k=(i+1>>1)%2;r(k?'#447b3b':'#4c8642',i*n,0,n,B)}
- for(let i=0;i<2600;i++){const x=seed(i)*L|0,y=seed(i+.37)*B|0,k=((x/n|0)+1>>1)%2;r(seed(i+.7)<.5?(k?'#3e7236':'#447b3b'):(k?'#4c8642':'#569049'),x,y,seed(i+.2)<.5?2:1,1)}
- for(let i=0;i<520;i++){const x=(13*n+(seed(i+.11)+seed(i+.93)-1)*n*2.2)|0,y=(3+seed(i+.61)*9)*n|0;r(seed(i+.3)<.5?'#5d8a42':'#6f8f4a',x,y,2,1)}
+ for(let i=0;i<26;i++){const k=(i+1>>1)%2;r(k?'#3b5b47':'#40624d',i*n,0,n,B)}
+ for(let i=0;i<2600;i++){const x=seed(i)*L|0,y=seed(i+.37)*B|0,k=((x/n|0)+1>>1)%2;r(seed(i+.7)<.5?(k?'#385743':'#3b5b47'):(k?'#40624d':'#446751'),x,y,seed(i+.2)<.5?2:1,1)}
  for(const[x,t]of[[0,'h'],[25*n,'a']]){const C=t==='h'?'#a5393a':'#3566ae',D=t==='h'?'#963234':'#2d5b9f';r(C,x,0,n,B);for(let y=0;y<B;y+=n)r(D,x,y,n,n/2|0);for(let i=0;i<90;i++)r(D,x+seed(i+x)*n|0,seed(i+x+.4)*B|0,2,1);
   const m=S.tm&&S.tm[t],T0=m&&BD.team(m.id),F=T0?flagOf(T0):null;if(F&&F.e){const[P,w,h]=emb(F.e,t==='h'?'#d9807c':'#86aee6');for(const y of[2.5,7.5,12.5]){const X=x+n/2|0,Y=y*n|0,cx=tall?Y:X,cy=tall?L-X:Y;for(const[a,b,v]of P)if(v!=='#14181a'){const z=n>=22?2:1;rect(v,cx-(w*z>>1)+a*z,cy-(h*z>>1)+b*z,z,z)}}}}
- const g='rgba(236,246,220,.26)';for(let i=1;i<26;i++)if(i!==1&&i!==13&&i!==25)r(g,i*n,0,1,B);for(let i=1;i<15;i++)r(g,0,i*n,L,1);
+ const g='rgba(236,246,220,.2)';for(let i=1;i<26;i++)if(i!==1&&i!==13&&i!==25)r(g,i*n,0,1,B);for(let i=1;i<15;i++)r(g,0,i*n,L,1);
  const ck=(x,y,w,h)=>{r('#eef3e2',x,y,w,h);for(let i=0;i<(w+h)/5;i++)r('#cfdcc0',x+seed(i+x)*w|0,y+seed(i+y+.5)*h|0,1,1)};
  for(const y of[4,11])for(let x=n;x<25*n;x+=n)ck(x+(n*.22|0),y*n,n*.58|0,1);
  ck(n-1,0,2,B);ck(25*n-1,0,2,B);ck(13*n-1,0,3,B);ck(0,0,L,2);ck(0,B-2,L,2);ck(0,0,2,B);ck(L-2,0,2,B);
@@ -38,6 +37,32 @@ const tmT=s=>{const m=S.tm&&S.tm[s];return m&&BD.team(m.id)||ex(m?m.r:s==='h'?'O
 const dugH=(s,w,sel)=>{const{M,X}=dugL(s,Math.floor(w/PX));return`<canvas></canvas>`+X.map(q=>`<em style="left:${q.x0*PX+5}px;top:18px">${DSEC[q.b]}</em>`).join('')+M.map(m=>{const up=m.b==='r'||m.b==='s',bw=up?26:30,bh=up?34:26;return`<button data-did="${m.p.id}" class="${m.p.id===sel?'on':''}${m.p.sh?' sh':''}" aria-label="${esc(m.p.n||m.p.pn)}" style="left:${(m.x-bw/2)*PX}px;top:${(m.y-bh+1)*PX}px;width:${bw*PX}px;height:${bh*PX}px"></button>`}).join('')};
 const ringed=(L,c)=>{const k='r'+c;if(L[k])return L[k];const o=document.createElement('canvas');o.width=L.w+2;o.height=L.h+2;const g=o.getContext('2d');if(c){for(const[x,y]of[[0,1],[2,1],[1,0],[1,2]])g.drawImage(L.c,x,y);const d=g.getImageData(0,0,o.width,o.height),n=parseInt(c.slice(1),16);for(let i=0;i<d.data.length;i+=4)if(d.data[i+3]>90){d.data[i]=n>>16;d.data[i+1]=n>>8&255;d.data[i+2]=n&255;d.data[i+3]=255}else d.data[i+3]=0;g.putImageData(d,0,0)}g.drawImage(L.c,1,1);const z=document.createElement('canvas');z.width=o.width*4;z.height=o.height*4;const q=z.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(o,0,0,z.width,z.height);return L[k]=z.toDataURL()};
 const figU=(t,p,sp,c='')=>IMG.complete&&IMG.naturalWidth?as(t,()=>{const i=sp??spO(p),L=lk(i,p),[,,w,h]=BX[i];return{u:ringed(L,c),w:L.w+2,h:L.h+2,pad:L.pad,w0:w,h0:h}}):null;
+// ---- figures on the pitch. One picture = one square at screen pixels: figure, dark line, team line. Prepared once per look, team, state and size
+const TLV={h:'#f0303a',a:'#70b8ff'};
+// the opaque part of a look, with and without the hat
+const boxV=L=>{if(L.bx)return L.bx;const s=L.c.getContext('2d').getImageData(0,0,L.w,L.h).data;let x0=L.w,x1=-1,y0=L.h,y1=-1;for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++)if(s[(y*L.w+x)*4+3]>200){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ const fw=x1-x0+1,fh=y1-y0+1,b=Math.max(fw,fh-Math.max(0,L.pad-y0));return L.bx={s,x0,y0,fw,fh,b,m:Math.max(fw,fh),big:b>31}};
+// c: square in CSS px. S: in screen px, m: free edge (a sliver of grass), T: all lines, b: the dark one, U: room for the figure
+const sqV=c=>{const D=Math.max(1,window.devicePixelRatio||1),S=Math.floor(c*D+.01),h=c>=34,m=Math.max(1,Math.round(D*(h?1:.5))),T=Math.round(D*(h?3:2));return{D,S,m,T,b:Math.max(1,Math.round(D*.5)),U:S-2*(m+T)}};
+const lookV=(t,p,i)=>{i=i??(p&&t?as(t,()=>spO(p)):null);return i==null||!BX[i]?null:p&&t?as(t,()=>lk(i,p)):look(i,{},{})};
+// one scale for the ordinary players of a team and one for its big ones, hats counted. The ordinary stay clearly smaller
+const teamV=(t,c)=>{const{U}=sqV(c),B=t?t.pl.map(p=>lookV(t,p)).filter(Boolean).map(boxV):[],G=B.filter(b=>b.big),N=B.filter(b=>!b.big),mx=(A,f)=>Math.max(0,...A.map(f)),g=G.length?U/mx(G,b=>b.m):9,top=G.length?mx(G,b=>b.b)*g:U;return{g,n:Math.min(9,N.length?U/mx(N,b=>b.m):9,.92*top/Math.max(22,mx(N,b=>b.b)))}};
+// o: {pose:0|1|2 (stands, prone, stunned), dim, on, tg, col:[outer line, inner line]}
+const figV=(t,p,i,o,c,K)=>{if(!IMG.complete||!IMG.naturalWidth)return null;const L=lookV(t,p,i);if(!L)return null;const Q=sqV(c),{D,S,m,T,U}=Q,B=boxV(L),key=[S,T,K.g.toFixed(3),K.n.toFixed(3),o.pose,o.dim,o.on,o.tg,o.col].join();L.v??=new Map;if(L.v.has(key))return L.v.get(key);if(L.v.size>40)L.v.clear();
+ let k=Math.min(B.big?K.g:K.n,U/B.m)*(i===411?.9:1);if(k%1<.06&&k>1)k=Math.floor(k);const r=o.pose,w=r?B.fh:B.fw,h=r?B.fw:B.fh,I=new ImageData(w,h),d=I.data,lum=(r,g,b)=>(.3*r+.59*g+.11*b)/255;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=r===1?y:r===2?B.fw-1-y:x,b=r===1?B.fh-1-x:r===2?x:y,q=((b+B.y0)*L.w+a+B.x0)*4;if(B.s[q+3]<=200)continue;let e=[B.s[q],B.s[q+1],B.s[q+2]];const v=lum(...e);
+  if(v>.1){const f=1+.34*Math.min(1,(v-.1)*5)*(1-v);e=e.map(n=>Math.min(255,n*f));const[r,g,b]=e;if(g>r*1.5&&g>b*1.5)e=[r+(214-r)*.24,g+(240-g)*.24,b+(110-b)*.2]} // green skin leans to yellow, away from the grass
+  if(r===2||o.dim){const l=lum(...e)*255,s=r===2?.92:.72,z=r===2?.85:.62;e=e.map(n=>(n+(l-n)*s)*z)}
+  const j=(y*w+x)*4;d[j]=e[0];d[j+1]=e[1];d[j+2]=e[2];d[j+3]=255}
+ const cv=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;return e},a=cv(w,h),u=cv(w*4,h*4),z=cv(S,S),W=Math.min(U,Math.max(1,Math.round(w*k))),H=Math.min(U,Math.max(1,Math.round(h*k))),X=S-W>>1,Y=r?S-H>>1:S-m-T-H-Math.round((U-H)*.3);
+ a.getContext('2d').putImageData(I,0,0);let g=u.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(a,0,0,w*4,h*4);g=z.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(u,X,Y,W,H);
+ const O=g.getImageData(0,0,S,S),q=O.data,M=new Uint8Array(S*S),R=new Float32Array(S*S).fill(99),N=[];for(let j=0;j<S*S;j++){M[j]=q[j*4+3]>115?1:0;q[j*4+3]=M[j]*255}
+ for(let y=-T;y<=T;y++)for(let x=-T;x<=T;x++){const e=Math.hypot(x,y);if(e&&e<=T)N.push([x,y,e])}
+ for(let y=Y;y<Y+H;y++)for(let x=X;x<X+W;x++){const j=y*S+x;if(!M[j]||M[j-1]&&M[j+1]&&M[j-S]&&M[j+S])continue;for(const[a,b,e]of N){const n=j+b*S+a;if(!M[n]&&e<R[n])R[n]=e}}
+ const hex=c=>[1,3,5].map(n=>parseInt(c.slice(n,n+2),16)),dk=o.dim||r===2?.75:1,shd=c=>hex(c).map(n=>n*dk|0),mark=o.on?'#ffcf3a':o.tg?'#ffffff':'',[c1,c2]=o.col,half=Math.max(1,T>>1),out=mark?hex(mark):c1?shd(c1):[16,11,20],inn=mark?(c1?shd(c1):[16,11,20]):c2?shd(c2):[16,11,20],lim=mark||c2?half:Q.b,gap=(j,x,s)=>{for(let n=1;n<=T*2&&x+n*s>=0&&x+n*s<S;n++)if(M[j+n*s])return 1;return 0};
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const j=y*S+x;if(M[j])continue;if(R[j]<=T){q.set(R[j]>lim&&gap(j,x,-1)&&gap(j,x,1)?[16,11,20]:R[j]<=lim?inn:out,j*4);q[j*4+3]=255}
+  else if(!r&&x>=m&&x<S-m&&y>=m&&y<S-m&&((x-S/2)/(W*.5+T))**2+((y-(Y+H-T*.2))/(T+D))**2<1)q.set(o.on?[255,207,58,235]:[8,14,10,110],j*4)} // soft shadow under the feet
+ g.putImageData(O,0,0);const e={u:z.toDataURL(),s:S/D,k,U,W,H};L.v.set(key,e);return e};
 const cardH=(s,p)=>{const t=tmT(s),q=t.pl.find(e=>e.i===p.rid),L=figU(t,q||{...BD.blank(p.pn),sp:p.sp},p.sp);return`<div class="cd"><span class="cf">${L?`<i style="width:${L.w*PX}px;height:${L.h*PX}px;background:url(${L.u}) 0 0/100% 100%"></i>`:''}</span><b class="cn">${esc((p.n||p.pn||'').replace(/ \d+$/,''))}</b><dl>${[['MA',p.ma],['ST',p.st],['AG',p.ag+'+'],['PA',p.pa>6?'–':p.pa+'+'],['AV',p.av+'+']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="cs">${(p.sk||[]).map(c=>`<p>${skIco(code(c))}<span>${SKM.get(code(c))[1]}</span></p>`).join('')}</div></div>`};
 // STAND-IN roster, only to show the room there is. The player's version replaces it
 const rosH=s=>{const t=tmT(s),D=BD.dug()[s],on=S.p.filter(p=>p.t===s),A=[...on.map(p=>[p,'']),...['r','k','c','s'].flatMap(b=>D[b].map(p=>[p,b]))].sort((a,b)=>(+a[0].l||99)-(+b[0].l||99));return A.map(([p,b])=>{const q=t.pl.find(e=>e.i===p.rid),L=q&&figU(t,q,p.sp),x=b==='r'?'Bench':DSEC[b]||(p.s===2?'Stun':p.s===1?'Prone':p.a===2?'✓':'');return`<button class="rr0 ${b?'out':''}" data-rid="${p.id}"><b>${esc(p.l)}</b><span class="rf">${L?`<i style="width:${L.w*1.5}px;height:${L.h*1.5}px;background:url(${L.u}) 0 0/100% 100%"></i>`:''}</span><span class="rn">${esc((p.n||p.pn||'').replace(/ \d+$/,''))}</span><span class="rk">${(p.sk||[]).slice(0,4).map(c=>skIco(code(c))).join('')}</span><em>${x}</em></button>`}).join('')};

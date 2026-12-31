@@ -71,7 +71,7 @@ function wPlace(w,h,main,hard,soft,key){const B=$('board'),W=B.clientWidth,H=B.c
  return best||{x:Math.max(4,(W-w)/2),y:4,k:999}}
 const fxHome=()=>{const f=$('fx'),b=$('board');if(f.parentNode!==b)b.insertBefore(f,$('lb'))},
  // a roll on the pitch (PC): beside the player, not on him or his opponent
- wShow=(x,y)=>{wSpot=[x,y];if(!wide())return;const f=$('fx'),q=mode&&S.p.find(p=>p.id===mode.id),h=[[x,y]];if(q&&near(q,x,y,3))h.push([q.x,q.y]);const p=wPlace(f.offsetWidth+34,f.offsetHeight,[x,y],h,[],'a'+(q?q.id:''));wAt={key:'a'+(q?q.id:''),x:p.x,y:p.y,w:f.offsetWidth+34};f.style.left=p.x+'px';f.style.top=p.y+'px';f.style.translate='none'};
+ wShow=(x,y)=>{wSpot=[x,y];const f=$('fx'),q=mode&&S.p.find(p=>p.id===mode.id),h=[[x,y]];if(q&&near(q,x,y,3))h.push([q.x,q.y]);const p=wPlace(f.offsetWidth+34,f.offsetHeight,[x,y],h,[],'a'+(q?q.id:''));wAt={key:'a'+(q?q.id:''),x:p.x,y:p.y,w:f.offsetWidth+34};f.style.left=p.x+'px';f.style.top=p.y+'px';f.style.translate='none'};
 function wordsR(){const C=$('chip'),T=$('chipT'),ok=$('chipOk'),X=$('chipX'),fx=$('fx'),desk=wide(),m=mode,q=m&&S.p.find(p=>p.id===m.id);for(const k of['bub','lin','mut','few'])C.classList.remove(k);if(!asking&&!anim)wLeft='';
  if(!m){wKey='';C.style.left=C.style.top='';if(!anim)wSpot=null;return}if(asking&&$('tst').className)$('tst').hidden=true;
  const s=askSide(),opp=!!s&&s!==(anim?runT():turn()),wt=!!(asking&&asking.wait);let o={ic:'',dice:'',t:'',sub:'',ok:'',n:''},main=null,hard=[],soft=[],key='';

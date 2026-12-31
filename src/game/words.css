@@ -25,3 +25,12 @@ html.desk #chip.bub.few{flex-direction:column}html.desk #chip #fx.many{display:g
 html.desk #chip.bub #chipT.long b{white-space:normal;display:block;width:215px}
 html.desk.half #menu,html.desk.half #pz{z-index:3}
 #bar #chip.wt::after{content:none}
+
+/* figures drawn to the size of their square: no frame, no turning, no filter from the old look */
+#board .pc.sqf i{width:100%!important;height:100%!important;position:relative;overflow:visible;border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important;transform:none;opacity:1!important}#board .pc.sqf.done i{filter:none!important}
+#board .pc.sqf:after{content:none!important}.figv{position:absolute;inset:0;margin:auto;background:0 0/100% 100% no-repeat;pointer-events:none}.sqv{position:absolute;inset:1px;opacity:.6;border-radius:3px}
+
+/* marks on the pitch. Everything that belongs to a player stays inside his square */
+#top{z-index:4}
+.pc .ntag,.flip .pc .ntag{left:1px;top:auto;right:auto;bottom:1px;min-width:1.1em;padding:0 1px;font-size:max(9px,.7em);line-height:1.1;z-index:5;box-shadow:none}
+#board .pc.dimd>i{filter:brightness(.84) saturate(.85)!important}
