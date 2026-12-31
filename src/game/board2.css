@@ -87,3 +87,12 @@ header{height:56px;padding:0 4px 0 14px;gap:16px}#tp{flex:0 0 440px}#tp svg{heig
 .plt{display:inline-flex;padding:4px;box-shadow:0 0 0 2px var(--ink)}.plt.h{background:var(--red)}.plt.a{background:var(--blue)}
 .fxl .fxt{white-space:nowrap}
 .ntag{position:absolute;left:-1px;top:-1px;min-width:1.35em;padding:0 2px;font:800 max(11px,calc(var(--c,28px)*.36))/1.15 Read,system-ui,sans-serif;text-align:center;color:#fff;background:var(--red);box-shadow:0 0 0 1px var(--ink);pointer-events:none}.ntag.a{background:var(--blue)}.flip .ntag{rotate:180deg;left:auto;top:auto;right:-1px;bottom:-1px}
+
+/* the phone dugout: one square per player, always in number order */
+.dgr{display:grid;gap:3px;padding:6px 5px;background:var(--wood)}.dgr button{position:relative;height:60px;background:#2b1d2e;box-shadow:inset 0 0 0 1px #0c0a14;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0}.dgr button>i{display:block;background-size:100% 100%;image-rendering:pixelated;flex:none;margin-top:-1px}
+.dgr u{position:absolute;left:0;bottom:0;text-decoration:none;font-size:15px;line-height:17px;font-weight:800;color:#fff;padding:0 4px;background:#120c14d9}.dgr em{position:absolute;right:0;left:0;top:50%;translate:0 -50%;font-style:normal;font-size:14px;line-height:18px;font-weight:800;text-align:center;background:#120c14d9;color:#fff}
+.dgr .d-p{background:#3d5f4c}.dgr .d-p>i{opacity:.35}.dgr .d-p em{background:none;color:#dcebd8;font-weight:700}.dgr .d-k>i,.dgr .d-c>i,.dgr .d-s>i,.dgr .d-sh>i{opacity:.45;filter:grayscale(1)}.dgr .d-k em{background:#c98a12;color:#14100f}.dgr .d-c em,.dgr .d-s em{background:#b3262e}
+.dgr .on{box-shadow:inset 0 0 0 3px var(--gold);background:#5a4a1c}.dgr .on u{background:var(--gold);color:var(--ink)}.dhn{background:var(--gold);color:var(--ink);font-size:16px;font-weight:800;text-align:center;padding:5px}
+.tb .dnm{display:grid;gap:3px;font:800 17px/1 Read,sans-serif}.dnm span{overflow:hidden;text-overflow:ellipsis}.dnm small{font-size:15px;font-weight:700;display:block}.tb .dnm i{display:inline;font-size:12px;font-weight:600;color:#e6cfa6;margin-right:2px}
+.stp #board,.stp .dgp,.stp .sdg{touch-action:none}.stp .dgp button,.stp .sdg button,.stp #board .pc{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#drg{position:fixed;z-index:90;width:56px;height:56px;translate:-50% -50%;background-size:100% 100%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 4px 0 #0007)}
